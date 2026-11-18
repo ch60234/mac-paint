@@ -16,11 +16,18 @@ final class PaintWindowController: NSWindowController, NSWindowDelegate, NSMenuI
         let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 820),
                            styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
         win.minSize = NSSize(width: 900, height: 480)
-        win.tabbingMode = .preferred
+        win.tabbingMode = .disallowed
         super.init(window: win)
         win.delegate = self
         buildUI(document)
-        win.center()
+        // Centre the first window; cascade later ones from the front-most document window.
+        if let last = NSApp.orderedWindows.first(where: { $0.windowController is PaintWindowController && $0 !== win && $0.isVisible }) {
+            let tl = NSPoint(x: last.frame.minX, y: last.frame.maxY)
+            win.setFrameTopLeftPoint(win.cascadeTopLeft(from: tl))
+            win.setFrameTopLeftPoint(NSPoint(x: tl.x + 26, y: tl.y - 26))
+        } else {
+            win.center()
+        }
     }
     required init?(coder: NSCoder) { fatalError() }
 
@@ -136,16 +143,25 @@ final class PaintWindowController: NSWindowController, NSWindowDelegate, NSMenuI
         PaintWindowController.colorOwner = self
         p.setTarget(self)
         p.setAction(#selector(colorPanelChanged(_:)))
+        syncingPanel = true
         p.color = settings.activeColor
+        syncingPanel = false
         p.orderFront(nil)
     }
 
+    private var syncingPanel = false
+
     private func syncColorPanel() {
         let p = NSColorPanel.shared
-        if p.isVisible, PaintWindowController.colorOwner === self { p.color = settings.activeColor }
+        guard p.isVisible, PaintWindowController.colorOwner === self, p.color.pixel != settings.activeColor.pixel else { return }
+        // Setting the panel colour fires its action; ignore that echo (it can drift through colour-space conversion).
+        syncingPanel = true
+        p.color = settings.activeColor
+        syncingPanel = false
     }
 
     @objc func colorPanelChanged(_ p: NSColorPanel) {
+        guard !syncingPanel else { return }
         let c = p.color.opaqueSRGB
         if c.pixel != settings.activeColor.pixel { settings.activeColor = c }
     }

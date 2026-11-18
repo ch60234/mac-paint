@@ -1,0 +1,162 @@
+SNAP  01_launch.png
+PASS  new image is 1024×768 white
+PASS  undo levels = 50
+PASS  pencil draws 1px black
+PASS  fill bucket fills enclosed area
+PASS  fill does not leak
+PASS  right-click fills with color 2
+PASS  ctrl-click acts as right button
+PASS  eraser paints color 2 (6px)
+PASS  right-drag eraser replaces color 1 with color 2
+PASS  color picker sets color 1
+PASS  picker returns to previous tool
+PASS  right-click picker sets color 2
+PASS  magnifier zooms in
+PASS  magnifier right-click zooms out
+PASS  pencil size 4px
+SNAP  02_basic_tools.png
+PASS  brush 筆刷 paints
+PASS  brush 書法筆刷 1 paints
+PASS  brush 書法筆刷 2 paints
+PASS  brush 噴槍 paints
+PASS  brush 油畫筆刷 paints
+PASS  brush 蠟筆 paints
+PASS  brush 麥克筆 paints
+PASS  brush 自然鉛筆 paints
+PASS  brush 水彩筆刷 paints
+PASS  right-drag brush uses color 2
+SNAP  03_brushes.png
+PASS  shape 直線 active with handles
+PASS  shape 直線 drawn
+PASS  curve committed after 2 control points
+PASS  shape 曲線 drawn
+PASS  shape 橢圓形 active with handles
+PASS  shape 橢圓形 drawn
+PASS  shape 矩形 active with handles
+PASS  shape 矩形 drawn
+PASS  shape 圓角矩形 active with handles
+PASS  shape 圓角矩形 drawn
+PASS  polygon closes on double-click
+PASS  shape 多邊形 active with handles
+PASS  shape 多邊形 drawn
+PASS  shape 三角形 active with handles
+PASS  shape 三角形 drawn
+PASS  shape 直角三角形 active with handles
+PASS  shape 直角三角形 drawn
+PASS  shape 菱形 active with handles
+PASS  shape 菱形 drawn
+PASS  shape 五邊形 active with handles
+PASS  shape 五邊形 drawn
+PASS  shape 六邊形 active with handles
+PASS  shape 六邊形 drawn
+PASS  shape 向右箭號 active with handles
+PASS  shape 向右箭號 drawn
+PASS  shape 向左箭號 active with handles
+PASS  shape 向左箭號 drawn
+PASS  shape 向上箭號 active with handles
+PASS  shape 向上箭號 drawn
+PASS  shape 向下箭號 active with handles
+PASS  shape 向下箭號 drawn
+PASS  shape 四角星形 active with handles
+PASS  shape 四角星形 drawn
+PASS  shape 五角星形 active with handles
+PASS  shape 五角星形 drawn
+PASS  shape 六角星形 active with handles
+PASS  shape 六角星形 drawn
+PASS  shape 圓角矩形圖說文字 active with handles
+PASS  shape 圓角矩形圖說文字 drawn
+PASS  shape 橢圓形圖說文字 active with handles
+PASS  shape 橢圓形圖說文字 drawn
+PASS  shape 雲朵形圖說文字 active with handles
+PASS  shape 雲朵形圖說文字 drawn
+PASS  shape 心形 active with handles
+PASS  shape 心形 drawn
+PASS  shape 閃電 active with handles
+PASS  shape 閃電 drawn
+PASS  active shape moves
+PASS  active shape resizes from handle
+PASS  style change re-renders active shape
+SNAP  04_shape_active.png
+PASS  shift constrains to square
+PASS  shift snaps line to 45°/0°
+SNAP  05_shapes.png
+PASS  rect selection created
+PASS  selection moved
+SNAP  06_selection_move.png
+PASS  moved pixels land
+PASS  option-drag copies selection
+PASS  transparent selection keeps background
+PASS  selection resize handle
+PASS  Delete key clears selection to color 2
+PASS  free-form selection has a path
+SNAP  07_freeform.png
+PASS  free-form move lifts masked pixels
+PASS  select all
+PASS  invert selection
+PASS  copy puts PNG on pasteboard
+PASS  paste creates floating selection
+SNAP  08_paste.png
+PASS  cut clears region
+PASS  pasting larger image enlarges canvas
+PASS  undo paste restores size
+PASS  undo reverts exactly one step (earlier shapes intact)
+PASS  paste TIFF/NSImage from pasteboard
+PASS  text box created
+SNAP  09_text_editing.png
+PASS  text committed
+PASS  opaque text background uses color 2
+SNAP  10_text.png
+PASS  pencil stroke for undo test
+PASS  undo restores
+PASS  redo reapplies
+PASS  document marked edited
+PASS  rotate right swaps size
+PASS  rotate right maps pixels
+PASS  rotate left restores
+PASS  rotate 180
+PASS  flip horizontal
+PASS  flip vertical
+PASS  resize 50%
+PASS  undo resize
+PASS  skew 20° widens image
+SNAP  11_skew.png
+PASS  rotate applies to selection
+PASS  crop to selection
+PASS  undo crop
+PASS  canvas properties resize
+INFO  handle hit view: WorkspaceView frame=(8.0, 8.0, 1024.0, 768.0) z=1.0
+PASS  drag corner handle resizes canvas
+PASS  new canvas area filled with color 2
+INFO  4000×3000 canvas: brush 0.25 ms/event, pencil 0.35 ms/event, undo levels 31
+PASS  large canvas stroke is responsive (< 16 ms/event)
+PASS  undo back to 1024×768
+PASS  zoom in
+PASS  zoom out
+SNAP  12_rulers.png
+SNAP  13_grid_800.png
+SNAP  14_no_statusbar.png
+SNAP  15_fit.png
+PASS  save+open png
+PASS  save+open jpg
+PASS  save+open bmp
+PASS  save+open gif
+PASS  save+open tiff
+PASS  open HEIC
+PASS  HEIC not writable
+PASS  NSDocument save-as PNG
+PASS  document clean after save
+PASS  window title shows file name
+SNAP  16_saved.png
+PASS  pending shape not yet an edit
+PASS  committing pending shape marks document edited
+PASS  revert to saved
+PASS  ribbon tool button click selects tool
+PASS  ribbon shape click selects shape tool
+SNAP  17_text_bar.png
+PASS  all 79 menu items reach a handler
+PASS  menu bar in Traditional Chinese
+PASS  編輯色彩 sets the active colour slot
+PASS  28 palette colours
+SNAP  18_light.png
+SNAP  19_dark.png
+RESULT passed=140 failed=0

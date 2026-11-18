@@ -106,7 +106,9 @@ final class SelfTest {
     }
 
     func run() async {
-        guard let w = NSDocumentController.shared.documents.first?.windowControllers.first as? PaintWindowController else {
+        // Always test on a fresh untitled document (state restoration may have reopened older files).
+        let fresh = try? NSDocumentController.shared.openUntitledDocumentAndDisplay(true)
+        guard let w = fresh?.windowControllers.first as? PaintWindowController else {
             log("FAIL  no document window"); finish(); return
         }
         wc = w
