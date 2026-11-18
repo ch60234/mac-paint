@@ -86,7 +86,9 @@ extension CanvasView {
         var a: [NSAttributedString.Key: Any] = [.font: settings.font, .foregroundColor: settings.color1.opaqueSRGB]
         if settings.underline { a[.underlineStyle] = NSUnderlineStyle.single.rawValue }
         // Families without an italic face (e.g. PingFang) get a synthetic slant.
-        if settings.italic && !NSFontManager.shared.traits(of: settings.font).contains(.italicFontMask) { a[.obliqueness] = 0.2 }
+        let traits = NSFontManager.shared.traits(of: settings.font)
+        if settings.italic && !traits.contains(.italicFontMask) { a[.obliqueness] = 0.2 }
+        if settings.bold && !traits.contains(.boldFontMask) { a[.strokeWidth] = -3.0 }
         return a
     }
 

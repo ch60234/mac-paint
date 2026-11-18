@@ -120,18 +120,11 @@ final class ToolSettings {
         set { if activeSlot == 1 { color1 = newValue } else { color2 = newValue } }
     }
 
+    /// The family's face with real bold/italic where available (missing traits are synthesized by the text tool).
     var font: NSFont {
-        var traits: NSFontTraitMask = []
-        if bold { traits.insert(.boldFontMask) }
-        if italic { traits.insert(.italicFontMask) }
         let fm = NSFontManager.shared
-        if var f = fm.font(withFamily: fontFamily, traits: traits, weight: 5, size: fontSize) {
-            // Synthesize missing traits where the family lacks them.
-            if bold && !fm.traits(of: f).contains(.boldFontMask) { f = fm.convert(f, toHaveTrait: .boldFontMask) }
-            if italic && !fm.traits(of: f).contains(.italicFontMask) { f = fm.convert(f, toHaveTrait: .italicFontMask) }
-            return f
-        }
-        var f = NSFont.systemFont(ofSize: fontSize, weight: bold ? .bold : .regular)
+        var f = fm.font(withFamily: fontFamily, traits: [], weight: 5, size: fontSize) ?? NSFont.systemFont(ofSize: fontSize)
+        if bold { f = fm.convert(f, toHaveTrait: .boldFontMask) }
         if italic { f = fm.convert(f, toHaveTrait: .italicFontMask) }
         return f
     }

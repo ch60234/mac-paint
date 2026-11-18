@@ -555,6 +555,17 @@ final class SelfTest {
         check("document clean after save", !doc.isDocumentEdited)
         check("window title shows file name", win.title.contains("saved"), win.title)
         snap("16_saved")
+        // A pending (uncommitted) shape becomes an edit when committed before close/save.
+        s.tool = .shape; s.shape = .ellipse
+        await drag(line(CGPoint(x: 820, y: 30), CGPoint(x: 900, y: 90), steps: 4))
+        check("pending shape not yet an edit", !doc.isDocumentEdited)
+        canvas.commitAll()
+        check("committing pending shape marks document edited", doc.isDocumentEdited)
+        do {
+            try doc.revert(toContentsOf: saveURL, ofType: "public.png")
+            check("revert to saved", !doc.isDocumentEdited && nonWhite(in: CGRect(x: 820, y: 30, width: 80, height: 60)) == 0)
+        } catch { check("revert to saved", false, "\(error)") }
+        s.tool = .pencil
     }
 
     func testRibbonClicks() async {
