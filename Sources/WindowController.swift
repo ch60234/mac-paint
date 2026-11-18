@@ -92,6 +92,10 @@ final class PaintWindowController: NSWindowController, NSWindowDelegate, NSMenuI
         updateStatus()
     }
 
+    var scrollViewMagnification: CGFloat { scrollView.magnification }
+    func ribbonToolButton(_ t: Tool) -> RibbonButton? { ribbon.toolButton(t) }
+    func ribbonShapeButton(_ k: ShapeKind) -> RibbonButton? { ribbon.shapeButton(k) }
+
     func documentReloaded() {
         canvas?.documentReloaded()
         workspace?.layoutCanvas()

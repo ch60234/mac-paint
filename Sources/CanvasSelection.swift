@@ -172,12 +172,14 @@ extension CanvasView {
         settings.transparentSelection.toggle()
     }
 
-    @objc func delete(_ sender: Any?) {
+    @objc func delete(_ sender: Any?) { deleteSelection(name: "刪除選取範圍") }
+
+    func deleteSelection(name: String) {
         guard let sel = selection else { NSSound.beep(); return }
         if !sel.lifted {
             let snap = bitmap.snapshot()
             fillRegion(sel, color: settings.color2)
-            pushUndo(snap, "刪除選取範圍")
+            pushUndo(snap, name)
         }
         selection = nil
         needsDisplay = true; onStatus?()
@@ -191,8 +193,7 @@ extension CanvasView {
     @objc func cut(_ sender: Any?) {
         guard selection != nil else { NSSound.beep(); return }
         copy(sender)
-        delete(sender)
-        undo?.setActionName("剪下")
+        deleteSelection(name: "剪下")
     }
 
     @objc func paste(_ sender: Any?) {

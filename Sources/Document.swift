@@ -10,6 +10,7 @@ final class PaintDocument: NSDocument {
 
     override init() {
         super.init()
+        undoManager?.groupsByEvent = false
         undoManager?.levelsOfUndo = 50
     }
 
@@ -55,13 +56,13 @@ final class PaintDocument: NSDocument {
 
     /// Opening a read-only format (HEIC): the first save asks for a new file.
     override func save(_ sender: Any?) {
-        if commitPending() { DispatchQueue.main.async { self.save(sender) }; return }
+        commitPending()
         if let t = fileType, !writableImageTypes.contains(t) { saveAs(sender); return }
         super.save(sender)
     }
 
     override func saveAs(_ sender: Any?) {
-        if commitPending() { DispatchQueue.main.async { self.saveAs(sender) }; return }
+        commitPending()
         super.saveAs(sender)
     }
 
@@ -71,24 +72,14 @@ final class PaintDocument: NSDocument {
     }
 
     override func canClose(withDelegate delegate: Any, shouldClose shouldCloseSelector: Selector?, contextInfo: UnsafeMutableRawPointer?) {
-        if commitPending() {
-            // Let the undo group close so the document is marked edited before asking.
-            let ctx = contextInfo
-            DispatchQueue.main.async {
-                super.canClose(withDelegate: delegate, shouldClose: shouldCloseSelector, contextInfo: ctx)
-            }
-            return
-        }
+        commitPending()
         super.canClose(withDelegate: delegate, shouldClose: shouldCloseSelector, contextInfo: contextInfo)
     }
 
-    /// Commits floating selections / shapes / text. Returns true when the canvas changed.
-    private func commitPending() -> Bool {
-        guard let c = controller?.canvas else { return false }
-        let changed = c.commitAll()
-        if changed { updateChangeCount(.changeDone) }
-        return changed
-    }
+    /// Commits floating selections / shapes / text (each commit closes its own undo group,
+    /// which marks the document edited before saving or asking to save).
+    @discardableResult
+    private func commitPending() -> Bool { controller?.canvas.commitAll() ?? false }
 
     override func printOperation(withSettings printSettings: [NSPrintInfo.AttributeKey: Any]) throws -> NSPrintOperation {
         controller?.canvas.commitAll()

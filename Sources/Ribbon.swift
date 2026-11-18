@@ -291,7 +291,7 @@ final class RibbonView: NSView {
         let imageGroup = hstack([selectButton, vstack([crop, resize, rotate], spacing: 1)])
 
         // Tools
-        let toolDefs: [(Tool, String, String)] = [(.pencil, "pencil", "鉛筆"), (.fill, "drop.fill", "填入色彩"), (.text, "textformat", "文字"),
+        let toolDefs: [(Tool, String, String)] = [(.pencil, "pencil", "鉛筆"), (.fill, "drop.fill", "填入色彩"), (.text, "character", "文字"),
                                                   (.eraser, "eraser", "橡皮擦"), (.picker, "eyedropper", "色彩選擇工具"), (.magnifier, "magnifyingglass", "放大鏡")]
         var tb: [RibbonButton] = []
         for (t, sym, name) in toolDefs {
@@ -382,6 +382,9 @@ final class RibbonView: NSView {
     @objc private func menuSize(_ s: NSMenuItem) {
         if let c = settings.sizeCategory { settings.setSizeIndex(s.tag, for: c) }
     }
+
+    func toolButton(_ t: Tool) -> RibbonButton? { toolButtons[t] }
+    func shapeButton(_ k: ShapeKind) -> RibbonButton? { shapeButtons[k] }
 
     func refresh() {
         let t = settings.tool

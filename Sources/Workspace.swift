@@ -17,6 +17,7 @@ final class WorkspaceView: NSView {
     }
     required init?(coder: NSCoder) { fatalError() }
     override var isFlipped: Bool { true }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     var zoom: CGFloat { enclosingScrollView?.magnification ?? 1 }
 
@@ -106,3 +107,4 @@ final class WorkspaceView: NSView {
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { canvas.draggingEntered(sender) }
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool { canvas.performDragOperation(sender) }
 }
+

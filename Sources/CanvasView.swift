@@ -93,8 +93,12 @@ final class CanvasView: NSView, NSTextViewDelegate, NSMenuItemValidation {
 
     func pushUndo(_ snap: CGImage, _ name: String) {
         guard let um = undo else { return }
+        // Explicit grouping: one undo step per action, independent of event timing.
+        let grouped = !(um.isUndoing || um.isRedoing)
+        if grouped { um.beginUndoGrouping() }
         um.registerUndo(withTarget: self) { $0.restore(snap, name) }
         um.setActionName(name)
+        if grouped { um.endUndoGrouping() }
     }
 
     private func restore(_ snap: CGImage, _ name: String) {
