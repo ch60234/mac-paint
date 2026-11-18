@@ -38,7 +38,7 @@ struct ActiveShape {
 }
 
 final class CanvasView: NSView, NSTextViewDelegate, NSMenuItemValidation {
-    unowned let doc: PaintDocument
+    let doc: PaintDocument  // strong: the window (and this view) can outlive close() during teardown
     let settings: ToolSettings
     var bitmap: Bitmap { doc.bitmap }
     var onStatus: (() -> Void)?

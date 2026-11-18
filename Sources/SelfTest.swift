@@ -37,30 +37,44 @@ final class SelfTest {
     func hex(_ p: UInt32) -> String { String(format: "#%02x%02x%02x", p & 0xff, p >> 8 & 0xff, p >> 16 & 0xff) }
     func pause(_ s: Double = 0.05) async { try? await Task.sleep(nanoseconds: UInt64(s * 1e9)) }
 
-    /// Renders the window content in-process (no screen-recording permission needed).
-    /// Each top-level band is rendered separately because caching the whole stack view drops some bands.
-    func snap(_ name: String) {
-        let content = win.contentView!
-        let size = content.bounds.size
-        let scale = win.backingScaleFactor
-        guard let out = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size.width * scale), pixelsHigh: Int(size.height * scale),
-                                         bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-                                         colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return }
-        out.size = size
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: out)
-        NSColor.windowBackgroundColor.setFill()
-        NSRect(origin: .zero, size: size).fill()
-        let stack = content.subviews[0]
-        for v in stack.subviews where !v.isHidden {
-            guard let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { continue }
-            v.cacheDisplay(in: v.bounds, to: rep)
-            let f = stack.convert(v.frame, to: content)
-            rep.draw(in: f, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: false, hints: nil)
-        }
-        NSGraphicsContext.restoreGraphicsState()
-        try? out.representation(using: .png, properties: [:])?.write(to: self.out.appendingPathComponent("\(name).png"))
+    /// Renders the whole window content in one pass, exactly like the window composites it
+    /// (no screen-recording permission needed).
+    func render(_ w: NSWindow) -> NSBitmapImageRep? {
+        let v = w.contentView!
+        v.layoutSubtreeIfNeeded()
+        guard let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { return nil }
+        v.cacheDisplay(in: v.bounds, to: rep)
+        return rep
+    }
+
+    func snap(_ name: String, window: NSWindow? = nil) {
+        guard let rep = render(window ?? win) else { return }
+        try? rep.representation(using: .png, properties: [:])?.write(to: out.appendingPathComponent("\(name).png"))
         log("SNAP  \(name).png")
+    }
+
+    /// Checks a rendered window really shows the ribbon and the canvas (regression: a view
+    /// filling its dirtyRect painted over the whole window).
+    func checkRendered(_ w: NSWindow, _ label: String) {
+        guard let rep = render(w), let wc = w.windowController as? PaintWindowController else { check("\(label): render", false); return }
+        let content = w.contentView!
+        func colorAt(_ view: NSView, _ p: CGPoint) -> NSColor? {
+            let q = view.convert(p, to: content)
+            let s = rep.size
+            let x = Int(q.x / s.width * CGFloat(rep.pixelsWide)), y = Int((s.height - q.y) / s.height * CGFloat(rep.pixelsHigh))
+            return rep.colorAt(x: x, y: y)?.usingColorSpace(.sRGB)
+        }
+        let c = wc.canvas!
+        let vis = c.visibleRect
+        let inCanvas = colorAt(c, CGPoint(x: vis.midX, y: vis.midY))
+        let expected = NSColor.fromPixel(c.bitmap.get(Int(vis.midX), Int(vis.midY)))
+        let diff = inCanvas.map { abs($0.redComponent - expected.redComponent) + abs($0.greenComponent - expected.greenComponent) + abs($0.blueComponent - expected.blueComponent) } ?? 9
+        check("\(label): canvas pixels visible in window", diff < 0.1, "got \(String(describing: inCanvas)) want \(expected)")
+        // The palette's white swatch (row 2, column 1) must be visible in the ribbon.
+        if let pal = wc.paletteViewForTest {
+            let sw = colorAt(pal, CGPoint(x: PaletteView.cell * 0.5, y: PaletteView.cell * 1.5))
+            check("\(label): ribbon visible in window", (sw?.brightnessComponent ?? 0) > 0.95, "\(String(describing: sw))")
+        }
     }
 
     func ev(_ type: NSEvent.EventType, _ p: CGPoint, in view: NSView? = nil, mods: NSEvent.ModifierFlags = [], clicks: Int = 1) -> NSEvent {
@@ -116,6 +130,7 @@ final class SelfTest {
         win.makeKeyAndOrderFront(nil)
         await pause(0.3)
         snap("01_launch")
+        checkRendered(win, "new document")
         check("new image is 1024×768 white", canvas.bitmap.width == 1024 && canvas.bitmap.height == 768 && px(500, 400) == white)
         check("undo levels = 50", doc.undoManager?.levelsOfUndo == 50)
 
@@ -563,6 +578,24 @@ final class SelfTest {
         check("pending shape not yet an edit", !doc.isDocumentEdited)
         canvas.commitAll()
         check("committing pending shape marks document edited", doc.isDocumentEdited)
+        // Open from disk through the real document-opening path (like Finder / 檔案 > 開啟).
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+            NSDocumentController.shared.openDocument(withContentsOf: dir.appendingPathComponent("test.bmp"), display: true) { d, _, err in
+                if let d = d as? PaintDocument, let w = d.windowControllers.first?.window {
+                    Task { @MainActor in
+                        await self.pause(0.4)
+                        self.check("open from disk shows window", w.isVisible && d.bitmap.width == 1024)
+                        self.checkRendered(w, "opened file")
+                        self.snap("16b_opened_from_disk", window: w)
+                        d.close()
+                        c.resume()
+                    }
+                } else {
+                    self.check("open from disk", false, "\(String(describing: err))"); c.resume()
+                }
+            }
+        }
+        win.makeKeyAndOrderFront(nil)
         do {
             try doc.revert(toContentsOf: saveURL, ofType: "public.png")
             check("revert to saved", !doc.isDocumentEdited && nonWhite(in: CGRect(x: 820, y: 30, width: 80, height: 60)) == 0)

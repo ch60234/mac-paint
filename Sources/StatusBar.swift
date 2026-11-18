@@ -45,7 +45,7 @@ final class StatusBar: NSView {
     required init?(coder: NSCoder) { fatalError() }
 
     override func draw(_ dirtyRect: NSRect) {
-        NSColor.windowBackgroundColor.setFill(); dirtyRect.fill()
+        NSColor.windowBackgroundColor.setFill(); bounds.fill()
         NSColor.separatorColor.setFill(); NSRect(x: 0, y: bounds.height - 1, width: bounds.width, height: 1).fill()
     }
 

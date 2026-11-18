@@ -1,4 +1,6 @@
 SNAP  01_launch.png
+PASS  new document: canvas pixels visible in window
+PASS  new document: ribbon visible in window
 PASS  new image is 1024×768 white
 PASS  undo levels = 50
 PASS  pencil draws 1px black
@@ -127,7 +129,7 @@ PASS  canvas properties resize
 INFO  handle hit view: WorkspaceView frame=(8.0, 8.0, 1024.0, 768.0) z=1.0
 PASS  drag corner handle resizes canvas
 PASS  new canvas area filled with color 2
-INFO  4000×3000 canvas: brush 0.25 ms/event, pencil 0.35 ms/event, undo levels 31
+INFO  4000×3000 canvas: brush 0.27 ms/event, pencil 0.16 ms/event, undo levels 31
 PASS  large canvas stroke is responsive (< 16 ms/event)
 PASS  undo back to 1024×768
 PASS  zoom in
@@ -149,14 +151,18 @@ PASS  window title shows file name
 SNAP  16_saved.png
 PASS  pending shape not yet an edit
 PASS  committing pending shape marks document edited
+PASS  open from disk shows window
+PASS  opened file: canvas pixels visible in window
+PASS  opened file: ribbon visible in window
+SNAP  16b_opened_from_disk.png
 PASS  revert to saved
 PASS  ribbon tool button click selects tool
 PASS  ribbon shape click selects shape tool
 SNAP  17_text_bar.png
-PASS  all 79 menu items reach a handler
+PASS  all 78 menu items reach a handler
 PASS  menu bar in Traditional Chinese
 PASS  編輯色彩 sets the active colour slot
 PASS  28 palette colours
 SNAP  18_light.png
 SNAP  19_dark.png
-RESULT passed=140 failed=0
+RESULT passed=145 failed=0

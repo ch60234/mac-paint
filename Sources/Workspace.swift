@@ -39,7 +39,7 @@ final class WorkspaceView: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         workspaceColor.setFill()
-        dirtyRect.fill()
+        bounds.fill()
         let f = canvas.frame
         let z = zoom
         NSGraphicsContext.saveGraphicsState()

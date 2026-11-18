@@ -215,6 +215,7 @@ final class RibbonView: NSView {
     private var transparentItem: NSMenuItem!
     private var selectModeItems: [NSMenuItem] = []
     private var brushItems: [NSMenuItem] = []
+    private(set) var paletteView: PaletteView?
 
     init(settings: ToolSettings, controller: PaintWindowController) {
         self.settings = settings
@@ -228,7 +229,7 @@ final class RibbonView: NSView {
     required init?(coder: NSCoder) { fatalError() }
 
     override func draw(_ dirtyRect: NSRect) {
-        NSColor.windowBackgroundColor.setFill(); dirtyRect.fill()
+        NSColor.windowBackgroundColor.setFill(); bounds.fill()
         NSColor.separatorColor.setFill(); NSRect(x: 0, y: 0, width: bounds.width, height: 1).fill()
     }
 
@@ -349,6 +350,7 @@ final class RibbonView: NSView {
         slot2 = ColorSlotView(label: "色彩 2")
         slot2.onClick = { [unowned self] in self.settings.activeSlot = 2 }
         let palette = PaletteView()
+        paletteView = palette
         palette.onPick = { [unowned self] color, right in
             if right { self.settings.color2 = color } else { self.settings.activeColor = color }
         }
@@ -480,7 +482,7 @@ final class TextBar: NSView, NSComboBoxDelegate {
     required init?(coder: NSCoder) { fatalError() }
 
     override func draw(_ dirtyRect: NSRect) {
-        NSColor.controlBackgroundColor.setFill(); dirtyRect.fill()
+        NSColor.controlBackgroundColor.setFill(); bounds.fill()
         NSColor.separatorColor.setFill(); NSRect(x: 0, y: 0, width: bounds.width, height: 1).fill()
     }
 
