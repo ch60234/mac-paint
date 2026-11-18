@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>zh_TW</string>
+	<key>CFBundleLocalizations</key><array><string>zh-Hant</string></array>
+	<key>CFBundleExecutable</key><string>DoodleBoard</string>
+	<key>CFBundleIdentifier</key><string>local.michael.doodleboard</string>
+	<key>CFBundleName</key><string>塗鴉板</string>
+	<key>CFBundleDisplayName</key><string>塗鴉板</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>1.0</string>
+	<key>CFBundleVersion</key><string>1</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>LSMinimumSystemVersion</key><string>15.0</string>
+	<key>LSApplicationCategoryType</key><string>public.app-category.graphics-design</string>
+	<key>NSPrincipalClass</key><string>NSApplication</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>NSSupportsAutomaticGraphicsSwitching</key><true/>
+	<key>NSHumanReadableCopyright</key><string>個人使用 · 塗鴉板 DoodleBoard</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key><string>PNG 影像</string>
+			<key>CFBundleTypeRole</key><string>Editor</string>
+			<key>LSHandlerRank</key><string>Alternate</string>
+			<key>LSItemContentTypes</key><array><string>public.png</string></array>
+			<key>NSDocumentClass</key><string>PaintDocument</string>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key><string>JPEG 影像</string>
+			<key>CFBundleTypeRole</key><string>Editor</string>
+			<key>LSHandlerRank</key><string>Alternate</string>
+			<key>LSItemContentTypes</key><array><string>public.jpeg</string></array>
+			<key>NSDocumentClass</key><string>PaintDocument</string>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key><string>BMP 點陣圖</string>
+			<key>CFBundleTypeRole</key><string>Editor</string>
+			<key>LSHandlerRank</key><string>Alternate</string>
+			<key>LSItemContentTypes</key><array><string>com.microsoft.bmp</string></array>
+			<key>NSDocumentClass</key><string>PaintDocument</string>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key><string>GIF 影像</string>
+			<key>CFBundleTypeRole</key><string>Editor</string>
+			<key>LSHandlerRank</key><string>Alternate</string>
+			<key>LSItemContentTypes</key><array><string>com.compuserve.gif</string></array>
+			<key>NSDocumentClass</key><string>PaintDocument</string>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key><string>TIFF 影像</string>
+			<key>CFBundleTypeRole</key><string>Editor</string>
+			<key>LSHandlerRank</key><string>Alternate</string>
+			<key>LSItemContentTypes</key><array><string>public.tiff</string></array>
+			<key>NSDocumentClass</key><string>PaintDocument</string>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key><string>HEIC 影像</string>
+			<key>CFBundleTypeRole</key><string>Viewer</string>
+			<key>LSHandlerRank</key><string>Alternate</string>
+			<key>LSItemContentTypes</key><array><string>public.heic</string><string>public.heif</string></array>
+			<key>NSDocumentClass</key><string>PaintDocument</string>
+		</dict>
+	</array>
+</dict>
+</plist>
