@@ -32,6 +32,7 @@ final class PaintDocument: NSDocument {
         }
         bitmap = Bitmap(image: img)
         undoManager?.removeAllActions()
+        undoManager?.levelsOfUndo = max(8, min(50, 1_500_000_000 / max(1, bitmap.count * 4)))
         controller?.documentReloaded()
     }
 

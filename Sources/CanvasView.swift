@@ -159,7 +159,12 @@ final class CanvasView: NSView, NSTextViewDelegate, NSMenuItemValidation {
     // MARK: Canvas state changes
 
     func canvasChanged() {
-        if frame.size != bitmap.size { setFrameSize(bitmap.size); onSizeChanged?() }
+        if frame.size != bitmap.size {
+            setFrameSize(bitmap.size); onSizeChanged?()
+            // Undo keeps full snapshots: cap memory at roughly 1.5 GB for very large images.
+            let bytes = max(1, bitmap.count * 4)
+            undo?.levelsOfUndo = max(8, min(50, 1_500_000_000 / bytes))
+        }
         needsDisplay = true
         onStatus?()
     }
@@ -245,7 +250,11 @@ final class CanvasView: NSView, NSTextViewDelegate, NSMenuItemValidation {
         guard let ctx = NSGraphicsContext.current?.cgContext else { return }
         ctx.saveGState()
         ctx.interpolationQuality = .none
-        Bitmap.drawUpright(bitmap.liveImage(), in: bounds, ctx: ctx)
+        // Draw only the dirty part of the bitmap (cheap for large images).
+        let dr = dirtyRect.intersection(bounds).integral
+        if !dr.isEmpty, let part = bitmap.liveImage().cropping(to: dr) {
+            Bitmap.drawUpright(part, in: dr, ctx: ctx)
+        }
         if let sel = selection, let img = sel.displayImage(transparentKey: settings.transparentSelection ? color2Pixel : nil) {
             ctx.interpolationQuality = sel.rect.size == CGSize(width: img.width, height: img.height) ? .none : .high
             Bitmap.drawUpright(img, in: sel.rect, ctx: ctx)
@@ -337,14 +346,22 @@ final class CanvasView: NSView, NSTextViewDelegate, NSMenuItemValidation {
     }
 
     override func mouseMoved(with e: NSEvent) {
+        let old = hover
         hover = point(e)
         updateCursor()
-        if settings.tool == .eraser { needsDisplay = true }
+        if settings.tool == .eraser { invalidateEraserCursor(old); invalidateEraserCursor(hover) }
         onStatus?()
     }
+    func invalidateEraserCursor(_ p: CGPoint?) {
+        guard let p else { return }
+        let s = CGFloat(settings.size(.eraser) + 4)
+        setNeedsDisplay(CGRect(x: floor(p.x) - s, y: floor(p.y) - s, width: s * 2, height: s * 2))
+    }
+
     override func mouseExited(with e: NSEvent) {
+        let old = hover
         hover = nil
-        if settings.tool == .eraser { needsDisplay = true }
+        if settings.tool == .eraser { invalidateEraserCursor(old) }
         onStatus?()
     }
     override func cursorUpdate(with event: NSEvent) { updateCursor() }
@@ -394,7 +411,8 @@ final class CanvasView: NSView, NSTextViewDelegate, NSMenuItemValidation {
             if settings.brush == .airbrush {
                 airTimer = Timer.scheduledTimer(withTimeInterval: 0.025, repeats: true) { [weak self] _ in
                     guard let self, let s = self.brushStroke else { return }
-                    s.spray(); s.composite(into: self.bitmap); self.needsDisplay = true
+                    s.spray()
+                    if let r = s.composite(into: self.bitmap) { self.setNeedsDisplay(r.insetBy(dx: -2, dy: -2)) }
                 }
                 RunLoop.current.add(airTimer!, forMode: .eventTracking)
             }
@@ -433,9 +451,21 @@ final class CanvasView: NSView, NSTextViewDelegate, NSMenuItemValidation {
             guard strokeUndo != nil else { break }
             let px = pixel(p)
             plot(from: lastPixel, to: px)
+            // Only repaint the segment (keeps large images fast).
+            let pad = CGFloat(settings.tool == .eraser ? settings.size(.eraser) + 2 : settings.size(.pencil) + 2)
+            let r = CGRect(x: CGFloat(min(lastPixel.0, px.0)), y: CGFloat(min(lastPixel.1, px.1)),
+                           width: CGFloat(abs(px.0 - lastPixel.0)), height: CGFloat(abs(px.1 - lastPixel.1))).insetBy(dx: -pad, dy: -pad)
             lastPixel = px
+            setNeedsDisplay(r)
+            onStatus?()
+            return
         case .brush:
-            if let s = brushStroke { s.move(to: p); s.composite(into: bitmap) }
+            if let s = brushStroke {
+                s.move(to: p)
+                if let r = s.composite(into: bitmap) { setNeedsDisplay(r.insetBy(dx: -2, dy: -2)) }
+            }
+            onStatus?()
+            return
         case .shape: shapeDragged(p, e)
         case .select: selectDragged(p, e)
         case .text: textDragged(p, e)

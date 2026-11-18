@@ -124,9 +124,11 @@ final class SelfTest {
         await testText()
         await testUndo()
         await testImageOps()
+        await testPerformance()
         await testView()
         await testFiles()
         await testRibbonClicks()
+        await testMenusAndColors()
         await testDarkMode()
         finish()
     }
@@ -445,6 +447,27 @@ final class SelfTest {
         s.tool = .pencil
     }
 
+    func testPerformance() async {
+        canvas.setCanvasSize(width: 4000, height: 3000, name: "perf")
+        await pause(0.2)
+        s.tool = .brush; s.brush = .normal
+        let pts = (0...150).map { CGPoint(x: 100 + CGFloat($0) * 4, y: 300 + sin(CGFloat($0) / 10) * 60) }
+        var t0 = Date()
+        await drag(pts)
+        win.displayIfNeeded()
+        let brushMs = Date().timeIntervalSince(t0) * 1000 / Double(pts.count)
+        s.tool = .pencil
+        t0 = Date()
+        await drag(pts.map { CGPoint(x: $0.x, y: $0.y + 200) })
+        win.displayIfNeeded()
+        let pencilMs = Date().timeIntervalSince(t0) * 1000 / Double(pts.count)
+        log("INFO  4000×3000 canvas: brush \(String(format: "%.2f", brushMs)) ms/event, pencil \(String(format: "%.2f", pencilMs)) ms/event, undo levels \(doc.undoManager?.levelsOfUndo ?? 0)")
+        check("large canvas stroke is responsive (< 16 ms/event)", brushMs < 16 && pencilMs < 16)
+        canvas.undo(nil); canvas.undo(nil); canvas.undo(nil)
+        check("undo back to 1024×768", canvas.bitmap.width == 1024)
+        s.tool = .pencil
+    }
+
     func testView() async {
         wc.zoomIn(nil)
         check("zoom in", abs(wc.scrollViewMagnification - 1.5) < 0.01)
@@ -556,11 +579,42 @@ final class SelfTest {
     }
 
     func testDarkMode() async {
+        NSApp.appearance = NSAppearance(named: .aqua)
+        await pause(0.3)
+        snap("18_light")
         NSApp.appearance = NSAppearance(named: .darkAqua)
         await pause(0.3)
-        win.contentView?.needsDisplay = true
-        snap("18_dark")
+        snap("19_dark")
         NSApp.appearance = nil
+    }
+
+    func testMenusAndColors() async {
+        win.makeFirstResponder(canvas)
+        var missing: [String] = []
+        var count = 0
+        func walk(_ m: NSMenu, _ path: String) {
+            for it in m.items {
+                if let sub = it.submenu { walk(sub, path + it.title + " › "); continue }
+                guard let a = it.action else { continue }
+                count += 1
+                if NSApp.target(forAction: a, to: it.target, from: it) == nil { missing.append(path + it.title) }
+            }
+        }
+        walk(NSApp.mainMenu!, "")
+        check("all \(count) menu items reach a handler", missing.isEmpty, missing.joined(separator: ", "))
+        let titles = NSApp.mainMenu!.items.map(\.title)
+        check("menu bar in Traditional Chinese", titles == ["塗鴉板", "檔案", "編輯", "影像", "工具", "檢視", "視窗", "說明"], "\(titles)")
+        // Edit colours via the colour panel
+        s.activeSlot = 2
+        wc.editColors()
+        let p = NSColorPanel.shared
+        p.color = NSColor(r: 12, g: 34, b: 56)
+        wc.colorPanelChanged(p)
+        check("編輯色彩 sets the active colour slot", s.color2.pixel == packPixel(12, 34, 56), hex(s.color2.pixel))
+        p.orderOut(nil)
+        s.activeSlot = 1; s.color2 = .white
+        // Palette: right click sets colour 2
+        check("28 palette colours", paletteColors.count == 28)
     }
 
     func finish() {

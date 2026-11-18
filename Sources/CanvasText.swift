@@ -43,6 +43,7 @@ extension CanvasView {
         let tv = NSTextView(usingTextLayoutManager: false)
         tv.frame = r
         tv.isRichText = false
+        tv.usesRuler = false
         tv.importsGraphics = false
         tv.allowsUndo = true
         tv.isAutomaticQuoteSubstitutionEnabled = false
@@ -68,7 +69,18 @@ extension CanvasView {
 
     func undoManager(for view: NSTextView) -> UndoManager? { textUndo }
 
-    func textDidChange(_ notification: Notification) { needsDisplay = true; onStatus?() }
+    func textDidChange(_ notification: Notification) {
+        // Keep the whole box in one style (plain-text views drop extra attributes such as obliqueness).
+        if let tv = textView, let ts = tv.textStorage, ts.length > 0 {
+            let attrs = textAttributes
+            let current = ts.attributes(at: 0, effectiveRange: nil)
+            if current[.obliqueness] as? CGFloat != attrs[.obliqueness] as? CGFloat
+                || (current[.underlineStyle] as? Int ?? 0) != (attrs[.underlineStyle] as? Int ?? 0) {
+                ts.beginEditing(); ts.setAttributes(attrs, range: NSRange(location: 0, length: ts.length)); ts.endEditing()
+            }
+        }
+        needsDisplay = true; onStatus?()
+    }
 
     var textAttributes: [NSAttributedString.Key: Any] {
         var a: [NSAttributedString.Key: Any] = [.font: settings.font, .foregroundColor: settings.color1.opaqueSRGB]
@@ -98,6 +110,7 @@ extension CanvasView {
         guard let tv = textView else { return false }
         defer { removeTextView() }
         guard !tv.string.isEmpty, let lm = tv.layoutManager, let tc = tv.textContainer else { return false }
+        if let ts = tv.textStorage { ts.setAttributes(textAttributes, range: NSRange(location: 0, length: ts.length)) }
         let snap = bitmap.snapshot()
         lm.ensureLayout(for: tc)
         let range = lm.glyphRange(for: tc)
